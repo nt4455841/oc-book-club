@@ -457,7 +457,42 @@
       loc: 'San Juan Capistrano', date: 'July 23, 2026',
       pages: 227, year: 1952, rating: 4.37, ratingsCount: '470k ratings' }
   ];
-  var queue = [];          // { title, author, genre, by, pages?, year?, rating? }
+  var queue = [
+    { title: 'Finite and Infinite Games', author: 'James P. Carse', genre: 'Philosophy & Ideas', by: 'Brayton', pages: 180, year: 1986, rating: 3.72, ratingsCount: '7.8k ratings',
+      discuss: 'Carse\'s cult classic argues life is two kinds of games: finite ones you play to win, and infinite ones you play to keep playing. Short, aphoristic, and endlessly debatable.' },
+    { title: 'The Righteous Mind', author: 'Jonathan Haidt', genre: 'Moral Psychology', by: 'Brayton', pages: 500, year: 2012, rating: 4.19, ratingsCount: '69k ratings',
+      discuss: 'Haidt\'s moral-foundations theory explains why good people disagree about politics and religion — an easy pick for spirited but friendly debate.' },
+    { title: 'The Psychology of Money', author: 'Morgan Housel', genre: 'Personal Finance', by: 'Brayton', pages: 242, year: 2020, rating: 4.28, ratingsCount: '343k ratings',
+      discuss: 'Housel\'s short essays on greed, luck, and happiness turn money into a conversation about values — everyone shows up with an opinion.' },
+    { title: 'The Courage to Be Disliked', author: 'Ichiro Kishimi', genre: 'Self-Help Philosophy', by: 'Brayton', pages: 288, year: 2013, rating: 3.90, ratingsCount: '155k ratings',
+      discuss: 'Adlerian psychology delivered as a Socratic dialogue between a philosopher and a skeptical youth — the format practically scripts your meeting.' },
+    { title: 'Meditations', author: 'Marcus Aurelius', genre: 'Stoic Philosophy', by: 'Brayton', pages: 254, year: 180, rating: 4.27, ratingsCount: '374k ratings',
+      discuss: 'The private journal of a Roman emperor practicing Stoicism — two millennia old and still uncomfortably relevant. Endless passages worth reading aloud.' },
+    { title: 'The Death and Life of Great American Cities', author: 'Jane Jacobs', genre: 'Urban Studies', by: 'Brayton', pages: 458, year: 1961, rating: 4.29, ratingsCount: '21k ratings',
+      discuss: 'Jacobs\' famous takedown of top-down city planning explains why some streets feel alive and others dead — a great lens for debating your own OC neighborhoods.' },
+    { title: 'The War of Art', author: 'Steven Pressfield', genre: 'Creativity', by: 'Brayton', pages: 168, year: 2002, rating: 3.96, ratingsCount: '122k ratings',
+      discuss: 'Pressfield names the enemy of every creative project — Resistance — in a punchy, arguable manifesto you can finish in an afternoon.' },
+    { title: 'Man\'s Search for Meaning', author: 'Viktor E. Frankl', genre: 'Memoir & Psychology', by: 'Brayton', pages: 165, year: 1946, rating: 4.37, ratingsCount: '920k ratings',
+      discuss: 'Frankl\'s Holocaust memoir turned meaning-centered psychology — heavy, hopeful, and one of the most discussion-generating books ever written.' },
+    { title: 'Beyond Life and Death: The Way of True Freedom', author: 'Jet Li', genre: 'Zen & Spirituality', by: 'Narsai', pages: 288, year: 2023, rating: 4.40, ratingsCount: '115 ratings',
+      discuss: 'Jet Li\'s reflections on Buddhist practice, mortality, and freedom after a life in the spotlight — personal story paired with the biggest questions.' },
+    { title: 'Jefferson\'s Great Gamble', author: 'Charles A. Cerami', genre: 'American History', by: 'Narsai', pages: 338, year: 2003, rating: 3.71, ratingsCount: '244 ratings',
+      discuss: 'The backroom diplomacy behind the Louisiana Purchase — a story about risk, luck, and whether great outcomes excuse shaky methods.' },
+    { title: 'The Land Trap', author: 'Mike Bird', genre: 'Economics', by: 'Narsai', pages: 336, year: 2025, rating: 4.11, ratingsCount: '550 ratings',
+      discuss: 'Bird argues that land — not tech or labor — quietly shapes the global economy. Provocative fuel for arguments about housing and wealth in SoCal.' },
+    { title: 'The Wide Wide Sea', author: 'Hampton Sides', genre: 'Exploration', by: 'Narsai', pages: 432, year: 2024, rating: 4.46, ratingsCount: '25k ratings',
+      discuss: 'Hampton Sides retells Captain Cook\'s fatal final voyage — a page-turning adventure wrapped around a thorny debate about exploration and first contact.' },
+    { title: 'The Naked Communist', author: 'W. Cleon Skousen', genre: 'Politics', by: 'Narsai', pages: 398, year: 1958, rating: 4.29, ratingsCount: '1.8k ratings',
+      discuss: 'Skousen\'s Cold War-era warning and its famous list of goals — read it as history or as prophecy; either way there\'s plenty to argue about.' },
+    { title: 'Same as Ever', author: 'Morgan Housel', genre: 'Finance', by: 'Narsai', pages: 240, year: 2023, rating: 4.15, ratingsCount: '25k ratings',
+      discuss: 'Housel flips the usual question: instead of predicting what changes, study what never does. Short chapters made for picking favorites.' },
+    { title: 'No Mud, No Lotus', author: 'Thich Nhat Hanh', genre: 'Mindfulness', by: 'Narsai', pages: 128, year: 2014, rating: 4.24, ratingsCount: '16k ratings',
+      discuss: 'Thich Nhat Hanh on transforming suffering rather than escaping it — a slim, calming read with practices you can actually try between meetings.' },
+    { title: 'The Greatest Salesman in the World', author: 'Og Mandino', genre: 'Self-Improvement', by: 'Narsai', pages: 128, year: 1968, rating: 4.21, ratingsCount: '70k ratings',
+      discuss: 'Mandino\'s parable of ten ancient scrolls — earnest and old-school. Timeless wisdom, or salesmanship about salesmanship? Discuss.' },
+    { title: 'Billion Dollar Whale', author: 'Tom Wright & Bradley Hope', genre: 'True Crime & Finance', by: 'Narsai', pages: 400, year: 2018, rating: 4.07, ratingsCount: '39k ratings',
+      discuss: 'The 1MDB heist: how one man conned Wall Street and Hollywood out of billions — a true story that reads like a thriller.' }
+  ];
   var reading = null;      // book object currently being read
   var pending = { books: [], meeting: null, reading: null, finished: [] };
 
