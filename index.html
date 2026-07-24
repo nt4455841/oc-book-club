@@ -212,6 +212,11 @@
   .future-list .t { font-weight: 700; }
   .future-list .a { color: var(--ink-2); font-size: 13.5px; font-weight: 400; }
   .fmeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .fdisc {
+    flex-basis: 100%; font-size: 12.5px; color: var(--ink-2);
+    margin: 2px 0 0 24px; max-width: 68ch; line-height: 1.45;
+  }
+  .fdisc .dlabel { font-weight: 700; color: var(--accent-deep); }
   .empty { padding: 26px 20px; text-align: center; color: var(--muted); font-size: 14px; }
 
   /* ---------- Forms & buttons ---------- */
@@ -422,8 +427,7 @@
       <details class="adder" open>
         <summary>Add a book to the queue</summary>
         <div class="form-row">
-          <input type="text" id="fb-title" placeholder="Title" aria-label="Book title">
-          <input type="text" id="fb-author" placeholder="Author" aria-label="Author">
+          <input type="text" id="fb-title" placeholder="Book title — details fill in automatically" aria-label="Book title">
           <select id="fb-by" aria-label="Suggested by">
             <option value="" selected>Suggested by…</option>
             <option value="Brayton">Brayton</option>
@@ -542,14 +546,18 @@
     list.innerHTML = queue.map(function(b, i) {
       var meta = [];
       if (b.genre) meta.push(b.genre);
+      if (b.pages) meta.push(b.pages + ' pages');
+      if (b.year) meta.push('pub. ' + b.year);
       if (b.by) meta.push('suggested by ' + b.by);
       return '<li><span class="dot"></span>' +
         '<div class="fbody"><div class="t">' + esc(b.title) +
           (b.author ? ' <span class="a">— ' + esc(b.author) + '</span>' : '') + '</div>' +
+          (b.loading ? '<div class="fmeta">Looking up book details…</div>' : '') +
           (meta.length ? '<div class="fmeta">' + esc(meta.join(' · ')) + '</div>' : '') +
         '</div>' +
         buyLink(b) +
         '<button class="btn small warm" onclick="startReading(' + i + ')">📖 Start reading</button>' +
+        (b.discuss ? '<div class="fdisc"><span class="dlabel">💬 Book club potential:</span> ' + esc(b.discuss) + '</div>' : '') +
       '</li>';
     }).join('');
     empty.style.display = queue.length ? 'none' : 'block';
@@ -575,14 +583,50 @@
   // ---------- Actions ----------
   function addBook() {
     var t = document.getElementById('fb-title').value.trim();
-    var a = document.getElementById('fb-author').value.trim();
     var by = document.getElementById('fb-by').value;
     if (!t) { document.getElementById('fb-title').focus(); return; }
-    var book = { title: t, author: a, genre: '', by: by };
+    var book = { title: t, author: '', genre: '', by: by, loading: true };
     queue.push(book);
     pending.books.push(book);
-    ['fb-title','fb-author','fb-by'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('fb-title').value = '';
+    document.getElementById('fb-by').value = '';
     renderAll(); showSavebar();
+    lookupBook(book);
+  }
+
+  function lookupBook(book) {
+    var url = 'https://www.googleapis.com/books/v1/volumes?q=' +
+      encodeURIComponent('intitle:"' + book.title + '"') +
+      '&maxResults=5&printType=books&langRestrict=en';
+    fetch(url)
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var items = (data.items || []).filter(function(it){ return it.volumeInfo; });
+        var vi = null;
+        for (var i = 0; i < items.length; i++) {
+          var v = items[i].volumeInfo;
+          if (v.authors && v.pageCount && v.description) { vi = v; break; }
+        }
+        if (!vi) for (var j = 0; j < items.length; j++) {
+          var v2 = items[j].volumeInfo;
+          if (v2.authors) { vi = v2; break; }
+        }
+        if (!vi && items.length) vi = items[0].volumeInfo;
+        if (vi) {
+          book.title = vi.title || book.title;
+          book.author = vi.authors ? vi.authors[0] : '';
+          if (vi.pageCount) book.pages = vi.pageCount;
+          if (vi.categories) book.genre = vi.categories[0];
+          if (vi.publishedDate) book.year = parseInt(vi.publishedDate.slice(0, 4), 10) || undefined;
+          if (vi.description) {
+            var d = vi.description.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+            book.discuss = d.length > 230 ? d.slice(0, 230).replace(/\s+\S*$/, '') + '…' : d;
+          }
+        }
+        book.loading = false;
+        renderAll();
+      })
+      .catch(function(){ book.loading = false; renderAll(); });
   }
 
   function startReading(i) {
