@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OC Book Club</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f7f5f0;
+    --ink-1: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --accent: #2a78d6;
+    --accent-soft: #cde2fb;
+    --accent-deep: #1c5cab;
+    --orange: #eb6834;
+    --orange-soft: #fde3d7;
+    --aqua: #1baf7a;
+    --yellow: #eda100;
+    --magenta: #e87ba4;
+    --good: #006300;
+    --hero-grad: linear-gradient(135deg, #cde2fb 0%, #eaf2fc 45%, #fdeedd 100%);
+    --shadow: 0 1px 2px rgba(11,11,11,0.04), 0 8px 24px rgba(11,11,11,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --ink-1: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --accent: #3987e5;
+      --accent-soft: #10314f;
+      --accent-deep: #86b6ef;
+      --orange: #d95926;
+      --orange-soft: #3a2013;
+      --aqua: #199e70;
+      --yellow: #c98500;
+      --magenta: #d55181;
+      --good: #0ca30c;
+      --hero-grad: linear-gradient(135deg, #10314f 0%, #16202c 45%, #2c1d10 100%);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--ink-1);
+    line-height: 1.5;
+    padding: 24px 20px 64px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    background: var(--hero-grad);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 28px 26px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 20px;
+    box-shadow: var(--shadow);
+  }
+  .hero-text { flex: 1; min-width: 0; }
+  .kicker {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent-deep);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 38px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1;
+  }
+  .subtitle { color: var(--ink-2); font-size: 15px; margin-top: 8px; max-width: 46ch; }
+  .logo { flex: 0 0 auto; width: 122px; height: 122px; filter: drop-shadow(0 4px 10px rgba(11,11,11,0.15)); }
+
+  /* ---------- Stat tiles ---------- */
+  .tiles {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px; margin-bottom: 26px;
+  }
+  .tile {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow);
+    border-top: 3px solid var(--accent);
+  }
+  .tile:nth-child(2) { border-top-color: var(--orange); }
+  .tile:nth-child(3) { border-top-color: var(--aqua); }
+  .tile:nth-child(4) { border-top-color: var(--yellow); }
+  .tile .label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .tile .value { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+  .tile .note { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+
+  section { margin-bottom: 28px; }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h2 .count { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
+  }
+
+  /* ---------- Next meeting ---------- */
+  .next-card { padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .next-badge {
+    width: 66px; height: 66px; border-radius: 16px; flex: 0 0 auto;
+    background: var(--accent-soft); color: var(--accent-deep);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .next-badge .mo { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .next-badge .day { font-size: 25px; line-height: 1.1; }
+  .next-info { flex: 1 1 240px; min-width: 0; }
+  .next-info .title { font-size: 17px; font-weight: 700; }
+  .next-info .meta { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    padding: 2px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-deep); margin-top: 8px;
+  }
+
+  /* ---------- Currently reading ---------- */
+  .reading-card {
+    display: none;
+    padding: 20px; gap: 18px; align-items: center; flex-wrap: wrap;
+    border-left: 4px solid var(--orange);
+  }
+  .reading-card.show { display: flex; }
+  .spine {
+    flex: 0 0 auto; width: 46px; height: 66px; border-radius: 4px 8px 8px 4px;
+    background: linear-gradient(105deg, var(--orange) 0%, var(--orange) 12%, var(--orange-soft) 12%, var(--orange-soft) 100%);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .reading-info { flex: 1 1 240px; min-width: 0; }
+  .reading-info .rt { font-size: 17px; font-weight: 700; }
+  .reading-info .ra { color: var(--ink-2); font-size: 14px; }
+  .reading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .finish-form { border-top: 1px solid var(--grid); display: none; }
+  .finish-form.show { display: block; }
+
+  /* ---------- Genre chart ---------- */
+  .chart-pad { padding: 20px 22px 18px; }
+  .chart-note { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .grow { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; align-items: center; }
+  .glabel { font-size: 13.5px; color: var(--ink-2); text-align: right; line-height: 1.25; }
+  .gtrack { position: relative; height: 26px; }
+  .gbar {
+    position: absolute; left: 0; top: 4px; bottom: 4px;
+    border-radius: 0 4px 4px 0; min-width: 6px;
+    transition: width 0.4s ease;
+  }
+  .gval {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-size: 12.5px; font-weight: 700; color: var(--ink-1);
+  }
+  .gaxis { grid-column: 2; border-top: 1px solid var(--baseline); margin-top: 2px; }
+
+  /* ---------- Meetings / books read ---------- */
+  .meeting { display: flex; gap: 16px; padding: 18px 20px; }
+  .meeting + .meeting { border-top: 1px solid var(--grid); }
+  .num {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    background: var(--accent-soft); color: var(--accent-deep);
+  }
+  .meeting .body { flex: 1; min-width: 0; }
+  .meeting .book { font-size: 16px; font-weight: 700; }
+  .meeting .author { color: var(--ink-2); font-weight: 400; }
+  .meeting .where {
+    color: var(--ink-2); font-size: 13.5px; margin-top: 3px;
+    display: flex; flex-wrap: wrap; gap: 4px 14px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+    background: var(--page); border: 1px solid var(--grid);
+    border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+  }
+  .chip.genre { color: var(--accent-deep); background: var(--accent-soft); border-color: transparent; }
+  .chip.rating { color: var(--ink-1); }
+  .done {
+    flex: 0 0 auto; align-self: center;
+    font-size: 12px; font-weight: 700; color: var(--good);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ---------- Future reads ---------- */
+  .future-list { list-style: none; }
+  .future-list li {
+    display: flex; gap: 14px; align-items: center; padding: 14px 20px; flex-wrap: wrap;
+  }
+  .future-list li + li { border-top: 1px solid var(--grid); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); flex: 0 0 auto; }
+  .fbody { flex: 1 1 200px; min-width: 0; }
+  .future-list .t { font-weight: 700; }
+  .future-list .a { color: var(--ink-2); font-size: 13.5px; font-weight: 400; }
+  .fmeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .empty { padding: 26px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+
+  /* ---------- Forms & buttons ---------- */
+  details.adder { border-top: 1px solid var(--grid); }
+  details.adder summary {
+    cursor: pointer; list-style: none; padding: 12px 20px;
+    font-size: 13.5px; font-weight: 600; color: var(--accent);
+    user-select: none;
+  }
+  details.adder summary::-webkit-details-marker { display: none; }
+  details.adder summary::before { content: "+ "; }
+  details[open].adder summary::before { content: "− "; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 16px; }
+  .form-row input, .form-row select {
+    flex: 1 1 140px; min-width: 0;
+    padding: 8px 12px; font-size: 14px; font-family: inherit;
+    border: 1px solid var(--baseline); border-radius: 8px;
+    background: var(--page); color: var(--ink-1);
+  }
+  .form-row input:focus, .form-row select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .buy {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; text-decoration: none;
+    color: var(--accent-deep); background: var(--accent-soft);
+    border-radius: 999px; padding: 3px 11px; white-space: nowrap;
+  }
+  .buy:hover { text-decoration: underline; }
+  .btn {
+    flex: 0 0 auto; padding: 8px 16px; font-size: 13.5px; font-weight: 600;
+    font-family: inherit; border: none; border-radius: 8px;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .btn:hover { background: var(--accent-deep); }
+  .btn.small { padding: 6px 12px; font-size: 12.5px; }
+  .btn.warm { background: var(--orange); }
+  .btn.warm:hover { filter: brightness(0.9); }
+  .btn.ghost {
+    background: transparent; color: var(--accent);
+    border: 1px solid var(--baseline);
+  }
+
+  .savebar {
+    display: none; position: sticky; bottom: 16px; margin-top: 26px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+    align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .savebar.show { display: flex; }
+  .savebar .msg { flex: 1 1 220px; font-size: 13.5px; color: var(--ink-2); }
+  footer { margin-top: 30px; font-size: 12.5px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-text">
+      <div class="kicker">Reading together since April 2026</div>
+      <h1>OC Book Club</h1>
+    </div>
+    <svg class="logo" viewBox="0 0 140 140" role="img" aria-label="OC Book Club logo">
+      <defs>
+        <linearGradient id="lg-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b3a67"/>
+          <stop offset="0.45" stop-color="#b75c9d"/>
+          <stop offset="0.75" stop-color="#f1804e"/>
+          <stop offset="1" stop-color="#ffc46b"/>
+        </linearGradient>
+        <linearGradient id="lg-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3987e5"/>
+          <stop offset="1" stop-color="#0d366b"/>
+        </linearGradient>
+        <radialGradient id="lg-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff7dd"/>
+          <stop offset="0.65" stop-color="#ffdf8e"/>
+          <stop offset="1" stop-color="#ffc46b"/>
+        </radialGradient>
+        <clipPath id="lg-clip"><circle cx="70" cy="70" r="47"/></clipPath>
+        <path id="lg-arc-top" d="M 70 70 m -55 0 a 55 55 0 0 1 110 0" fill="none"/>
+        <path id="lg-arc-bot" d="M 70 70 m -55.5 0 a 55.5 55.5 0 0 0 111 0" fill="none"/>
+      </defs>
+      <!-- badge rings -->
+      <circle cx="70" cy="70" r="67" fill="#0d366b"/>
+      <circle cx="70" cy="70" r="63.5" fill="#fcf6e8"/>
+      <circle cx="70" cy="70" r="47" fill="none" stroke="#0d366b" stroke-width="2.5"/>
+      <!-- scene -->
+      <g clip-path="url(#lg-clip)">
+        <rect x="16" y="16" width="108" height="60" fill="url(#lg-sky)"/>
+        <circle cx="70" cy="66" r="16" fill="url(#lg-sun)"/>
+        <rect x="16" y="72" width="108" height="52" fill="url(#lg-sea)"/>
+        <!-- sun glint on water -->
+        <rect x="60" y="76" width="20" height="2.5" rx="1.2" fill="#ffdf8e" opacity="0.85"/>
+        <rect x="63" y="82" width="14" height="2.2" rx="1.1" fill="#ffdf8e" opacity="0.6"/>
+        <rect x="65" y="88" width="10" height="2" rx="1" fill="#ffdf8e" opacity="0.4"/>
+        <!-- wave crests -->
+        <path d="M16 80 Q 28 75 40 80 T 64 80" fill="none" stroke="#86b6ef" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        <path d="M80 84 Q 94 79 108 84 T 132 84" fill="none" stroke="#86b6ef" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        <!-- gulls -->
+        <path d="M46 44 q 3 -3 6 0 q 3 -3 6 0" fill="none" stroke="#2b3a67" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M86 36 q 2.5 -2.5 5 0 q 2.5 -2.5 5 0" fill="none" stroke="#2b3a67" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- palm silhouette -->
+        <g fill="#12264d">
+          <path d="M30 96 q 2 -18 -3 -28 l 5 -1 q 6 11 3 29 Z"/>
+          <path d="M31 68 q -10 -8 -19 -6 q 8 -7 20 1 Z"/>
+          <path d="M31 68 q -2 -12 -12 -17 q 11 0 16 13 Z"/>
+          <path d="M32 67 q 4 -11 15 -13 q -7 -3 -17 8 Z"/>
+          <path d="M32 68 q 11 -4 18 3 q -9 3 -19 1 Z"/>
+        </g>
+        <!-- open book riding the water -->
+        <g>
+          <path d="M44 99 Q 57 90 70 98 Q 83 90 96 99 L 96 108 Q 83 101 70 107 Q 57 101 44 108 Z"
+                fill="#fcfcfb" stroke="#0d366b" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="70" y1="98" x2="70" y2="107" stroke="#0d366b" stroke-width="2.5"/>
+          <path d="M50 99.5 Q 60 93.5 67 98" fill="none" stroke="#c3c2b7" stroke-width="1.4"/>
+          <path d="M73 98 Q 80 93.5 90 99.5" fill="none" stroke="#c3c2b7" stroke-width="1.4"/>
+        </g>
+      </g>
+      <!-- arc lettering (in the cream ring) -->
+      <text font-family="Georgia, serif" font-weight="bold" font-size="12" fill="#0d366b" letter-spacing="2.4">
+        <textPath href="#lg-arc-top" startOffset="50%" text-anchor="middle">OC BOOK CLUB</textPath>
+      </text>
+      <text font-family="Georgia, serif" font-weight="bold" font-size="8.5" fill="#b75c9d" letter-spacing="3">
+        <textPath href="#lg-arc-bot" startOffset="50%" text-anchor="middle">EST · 2026</textPath>
+      </text>
+      <!-- side stars -->
+      <circle cx="14.5" cy="70" r="2" fill="#b75c9d"/>
+      <circle cx="125.5" cy="70" r="2" fill="#b75c9d"/>
+    </svg>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="label">Books read</div><div class="value" id="stat-books">–</div><div class="note">since April 2026</div></div>
+    <div class="tile"><div class="label">Pages read</div><div class="value" id="stat-pages">–</div><div class="note">across all meetings</div></div>
+    <div class="tile"><div class="label">Avg. rating</div><div class="value" id="stat-rating">–</div><div class="note">Goodreads, books read</div></div>
+    <div class="tile"><div class="label">In the queue</div><div class="value" id="stat-queue">–</div><div class="note" id="stat-queue-note">future reads</div></div>
+  </div>
+
+  <section>
+    <h2>Next meeting <span class="count">Book Club #3</span></h2>
+    <div class="card">
+      <div class="next-card" id="next-card">
+        <div class="next-badge" id="next-badge">
+          <div class="mo" id="next-mo">TBD</div>
+          <div class="day" id="next-day">?</div>
+        </div>
+        <div class="next-info">
+          <div class="title" id="next-title">Not scheduled yet</div>
+          <div class="meta" id="next-meta">Use the form below to pencil in a date, place, and book.</div>
+          <span class="pill" id="next-pill">Awaiting scheduling</span>
+        </div>
+      </div>
+      <details class="adder" id="schedule-adder">
+        <summary>Schedule book club #3</summary>
+        <div class="form-row">
+          <input type="date" id="mtg-date" aria-label="Meeting date">
+          <input type="text" id="mtg-loc" placeholder="Location (e.g. Dana Point)" aria-label="Location">
+          <input type="text" id="mtg-book" placeholder="Book (optional)" aria-label="Book">
+          <button class="btn" onclick="scheduleMeeting()">Set meeting</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="reading-section" style="display:none">
+    <h2>Currently reading</h2>
+    <div class="card">
+      <div class="reading-card show" id="reading-card">
+        <div class="spine">📖</div>
+        <div class="reading-info">
+          <div class="rt" id="reading-title"></div>
+          <div class="ra" id="reading-author"></div>
+          <div class="chips" id="reading-chips"></div>
+        </div>
+        <div class="reading-actions">
+          <button class="btn warm" onclick="toggleFinishForm()">Finished it → log the meeting</button>
+          <button class="btn ghost small" onclick="backToQueue()">Back to queue</button>
+        </div>
+      </div>
+      <div class="finish-form" id="finish-form">
+        <div class="form-row" style="padding-top:14px">
+          <input type="date" id="fin-date" aria-label="Meeting date">
+          <input type="text" id="fin-loc" placeholder="Where did we meet?" aria-label="Meeting location">
+          <button class="btn" onclick="finishBook()">Move to Books we've read</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Genres we've read <span class="count" id="genre-count"></span></h2>
+    <div class="card chart-pad">
+      <div class="chart-note">One count per finished book · updates as the queue moves</div>
+      <div class="grow" id="genre-chart"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Books we've read <span class="count" id="read-count"></span></h2>
+    <div class="card" id="meetings-card"></div>
+  </section>
+
+  <section>
+    <h2>Future reads <span class="count" id="future-count">the queue</span></h2>
+    <div class="card">
+      <ul class="future-list" id="future-list"></ul>
+      <div class="empty" id="future-empty">The queue is empty — add the first book below.</div>
+      <details class="adder" open>
+        <summary>Add a book to the queue</summary>
+        <div class="form-row">
+          <input type="text" id="fb-title" placeholder="Title" aria-label="Book title">
+          <input type="text" id="fb-author" placeholder="Author" aria-label="Author">
+          <select id="fb-by" aria-label="Suggested by">
+            <option value="" selected>Suggested by…</option>
+            <option value="Brayton">Brayton</option>
+            <option value="Narsai">Narsai</option>
+          </select>
+          <button class="btn" onclick="addBook()">Add book</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="savebar" id="savebar">
+    <div class="msg"><strong>Unsaved changes.</strong> This shared page can't save itself — copy your updates and paste them to Claude in the <em>book club</em> project. Claude will update the dashboard for both of you and fill in page counts, publish year, and ratings for new books.</div>
+    <button class="btn" onclick="copyUpdates()" id="copy-btn">Copy updates for Claude</button>
+  </div>
+
+  <footer>OC Book Club · updated July 24, 2026 · to make changes permanent, ask Claude in the “book club” project</footer>
+</div>
+
+<script>
+  // ---------- State ----------
+  var readBooks = [
+    { title: 'Ishmael', author: 'Daniel Quinn', genre: 'Philosophy & Ideas',
+      loc: 'San Clemente', date: 'April 29, 2026',
+      pages: 266, year: 1992, rating: 4.01, ratingsCount: '106k ratings' },
+    { title: 'Mere Christianity', author: 'C.S. Lewis', genre: 'Faith & Theology',
+      loc: 'San Juan Capistrano', date: 'July 23, 2026',
+      pages: 227, year: 1952, rating: 4.37, ratingsCount: '470k ratings' }
+  ];
+  var queue = [];          // { title, author, genre, by, pages?, year?, rating? }
+  var reading = null;      // book object currently being read
+  var pending = { books: [], meeting: null, reading: null, finished: [] };
+
+  // Fixed categorical order — genres keep their color as the chart grows.
+  var GENRE_COLORS = ['var(--accent)', 'var(--orange)', 'var(--aqua)', 'var(--yellow)', 'var(--magenta)'];
+  var genreSlots = {};
+  function genreColor(g) {
+    if (!(g in genreSlots)) genreSlots[g] = Object.keys(genreSlots).length;
+    return GENRE_COLORS[genreSlots[g] % GENRE_COLORS.length];
+  }
+
+  function amazonUrl(b) {
+    return 'https://www.amazon.com/s?k=' + encodeURIComponent(b.title + (b.author ? ' ' + b.author : '') + ' book');
+  }
+  function buyLink(b) {
+    return '<a class="buy" href="' + amazonUrl(b) + '" target="_blank" rel="noopener">🛒 Buy on Amazon</a>';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ---------- Renderers ----------
+  function chipsFor(b) {
+    var out = [];
+    if (b.genre) out.push('<span class="chip genre">' + esc(b.genre) + '</span>');
+    if (b.rating) out.push('<span class="chip rating">★ ' + b.rating.toFixed(2) + (b.ratingsCount ? ' · ' + esc(b.ratingsCount) : '') + '</span>');
+    if (b.pages) out.push('<span class="chip">' + b.pages + ' pages</span>');
+    if (b.year) out.push('<span class="chip">pub. ' + b.year + '</span>');
+    return out.length ? '<div class="chips">' + out.join('') + '</div>' : '';
+  }
+
+  function renderRead() {
+    var card = document.getElementById('meetings-card');
+    card.innerHTML = readBooks.map(function(b, i) {
+      return '<div class="meeting">' +
+        '<div class="num">' + (i + 1) + '</div>' +
+        '<div class="body">' +
+          '<div class="book">' + esc(b.title) + ' <span class="author">— ' + esc(b.author) + '</span></div>' +
+          '<div class="where"><span>📍 ' + esc(b.loc) + '</span><span>🗓 ' + esc(b.date) + '</span></div>' +
+          chipsFor(b) +
+        '</div>' +
+        '<div class="done">✓ Read</div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('read-count').textContent = readBooks.length + ' meeting' + (readBooks.length === 1 ? '' : 's');
+  }
+
+  function renderStats() {
+    document.getElementById('stat-books').textContent = readBooks.length;
+    var pages = readBooks.reduce(function(s, b) { return s + (b.pages || 0); }, 0);
+    document.getElementById('stat-pages').textContent = pages.toLocaleString();
+    var rated = readBooks.filter(function(b) { return b.rating; });
+    document.getElementById('stat-rating').textContent = rated.length
+      ? '★ ' + (rated.reduce(function(s, b) { return s + b.rating; }, 0) / rated.length).toFixed(2) : '–';
+    document.getElementById('stat-queue').textContent = queue.length + (reading ? 1 : 0);
+    document.getElementById('stat-queue-note').textContent = reading ? 'incl. 1 in progress' : 'future reads';
+  }
+
+  function renderGenres() {
+    var counts = {};
+    readBooks.forEach(function(b) {
+      var g = b.genre || 'Uncategorized';
+      counts[g] = (counts[g] || 0) + 1;
+    });
+    var entries = Object.keys(counts).map(function(g) { return { g: g, n: counts[g] }; });
+    entries.sort(function(a, b) { return b.n - a.n || a.g.localeCompare(b.g); });
+    var max = entries.reduce(function(m, e) { return Math.max(m, e.n); }, 1);
+    var chart = document.getElementById('genre-chart');
+    chart.innerHTML = entries.map(function(e) {
+      var w = (e.n / max) * 100;
+      return '<div class="glabel">' + esc(e.g) + '</div>' +
+        '<div class="gtrack" title="' + esc(e.g) + ': ' + e.n + ' book' + (e.n === 1 ? '' : 's') + '">' +
+          '<div class="gbar" style="width:' + w + '%; background:' + genreColor(e.g) + '"></div>' +
+          '<div class="gval" style="left: calc(' + w + '% + 8px)">' + e.n + '</div>' +
+        '</div>';
+    }).join('') + '<div class="gaxis"></div>';
+    document.getElementById('genre-count').textContent = entries.length + ' genre' + (entries.length === 1 ? '' : 's') + ' so far';
+  }
+
+  function renderQueue() {
+    var list = document.getElementById('future-list');
+    var empty = document.getElementById('future-empty');
+    list.innerHTML = queue.map(function(b, i) {
+      var meta = [];
+      if (b.genre) meta.push(b.genre);
+      if (b.by) meta.push('suggested by ' + b.by);
+      return '<li><span class="dot"></span>' +
+        '<div class="fbody"><div class="t">' + esc(b.title) +
+          (b.author ? ' <span class="a">— ' + esc(b.author) + '</span>' : '') + '</div>' +
+          (meta.length ? '<div class="fmeta">' + esc(meta.join(' · ')) + '</div>' : '') +
+        '</div>' +
+        buyLink(b) +
+        '<button class="btn small warm" onclick="startReading(' + i + ')">📖 Start reading</button>' +
+      '</li>';
+    }).join('');
+    empty.style.display = queue.length ? 'none' : 'block';
+    document.getElementById('future-count').textContent =
+      queue.length ? queue.length + ' in the queue' : 'the queue';
+  }
+
+  function renderReading() {
+    var sec = document.getElementById('reading-section');
+    if (!reading) { sec.style.display = 'none'; return; }
+    sec.style.display = 'block';
+    document.getElementById('reading-title').textContent = reading.title;
+    document.getElementById('reading-author').textContent = reading.author ? '— ' + reading.author : '';
+    var meta = [];
+    if (reading.genre) meta.push('<span class="chip genre">' + esc(reading.genre) + '</span>');
+    if (reading.by) meta.push('<span class="chip">suggested by ' + esc(reading.by) + '</span>');
+    meta.push(buyLink(reading));
+    document.getElementById('reading-chips').innerHTML = meta.join('');
+  }
+
+  function renderAll() { renderRead(); renderStats(); renderGenres(); renderQueue(); renderReading(); }
+
+  // ---------- Actions ----------
+  function addBook() {
+    var t = document.getElementById('fb-title').value.trim();
+    var a = document.getElementById('fb-author').value.trim();
+    var by = document.getElementById('fb-by').value;
+    if (!t) { document.getElementById('fb-title').focus(); return; }
+    var book = { title: t, author: a, genre: '', by: by };
+    queue.push(book);
+    pending.books.push(book);
+    ['fb-title','fb-author','fb-by'].forEach(function(id){ document.getElementById(id).value = ''; });
+    renderAll(); showSavebar();
+  }
+
+  function startReading(i) {
+    if (reading) {
+      // put the current one back before starting another
+      queue.push(reading);
+    }
+    reading = queue.splice(i, 1)[0];
+    pending.reading = reading;
+    renderAll(); showSavebar();
+    document.getElementById('reading-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function backToQueue() {
+    if (!reading) return;
+    queue.unshift(reading);
+    if (pending.reading === reading) pending.reading = null;
+    reading = null;
+    document.getElementById('finish-form').classList.remove('show');
+    renderAll(); showSavebar();
+  }
+
+  function toggleFinishForm() {
+    document.getElementById('finish-form').classList.toggle('show');
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var p = iso.split('-');
+    var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function finishBook() {
+    if (!reading) return;
+    var d = fmtDate(document.getElementById('fin-date').value);
+    var loc = document.getElementById('fin-loc').value.trim();
+    var b = reading;
+    b.loc = loc || 'TBD';
+    b.date = d || 'TBD';
+    b.genre = b.genre || 'Uncategorized';
+    readBooks.push(b);
+    pending.finished.push(b);
+    if (pending.reading === b) pending.reading = null;
+    reading = null;
+    document.getElementById('finish-form').classList.remove('show');
+    document.getElementById('fin-date').value = '';
+    document.getElementById('fin-loc').value = '';
+    renderAll(); showSavebar();
+  }
+
+  function scheduleMeeting() {
+    var d = document.getElementById('mtg-date').value;
+    var loc = document.getElementById('mtg-loc').value.trim();
+    var book = document.getElementById('mtg-book').value.trim();
+    if (!d && !loc) { document.getElementById('mtg-date').focus(); return; }
+    var meta = [];
+    var mo = 'TBD', day = '?', dateStr = '';
+    if (d) {
+      var p = d.split('-');
+      var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      mo = months[dt.getMonth()]; day = dt.getDate();
+      dateStr = dt.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      meta.push(dateStr);
+    }
+    if (loc) meta.push(loc);
+    document.getElementById('next-mo').textContent = mo;
+    document.getElementById('next-day').textContent = day;
+    document.getElementById('next-title').textContent = book || 'Book Club #3';
+    document.getElementById('next-meta').textContent = meta.join(' · ');
+    document.getElementById('next-pill').textContent = 'Scheduled ✓';
+    document.getElementById('schedule-adder').open = false;
+    pending.meeting = { date: dateStr || '(no date)', location: loc || '(no location)', book: book || '(book TBD)' };
+    showSavebar();
+  }
+
+  function showSavebar() { document.getElementById('savebar').classList.add('show'); }
+
+  function copyUpdates() {
+    var lines = ['Please update our OC Book Club dashboard:'];
+    if (pending.meeting) {
+      lines.push('- Schedule book club #3: ' + pending.meeting.date + ' at ' + pending.meeting.location + ', reading ' + pending.meeting.book);
+    }
+    pending.books.forEach(function(b) {
+      lines.push('- Add to future reads: "' + b.title + '"' + (b.author ? ' by ' + b.author : '') +
+        (b.by ? ' (suggested by ' + b.by + ')' : ''));
+    });
+    if (pending.reading) {
+      lines.push('- Mark as currently reading: "' + pending.reading.title + '"');
+    }
+    pending.finished.forEach(function(b) {
+      lines.push('- Finished "' + b.title + '" — met in ' + b.loc + ' on ' + b.date + '; move it to Books we\'ve read');
+    });
+    lines.push('(Please fill in genre, page count, publish year, and Goodreads rating for any new books.)');
+    var text = lines.join('\n');
+    var btn = document.getElementById('copy-btn');
+    function done() { btn.textContent = 'Copied ✓'; setTimeout(function(){ btn.textContent = 'Copy updates for Claude'; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
